@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Calculate Fees — Empowering the Nation</title>
+<meta name="description" content="Calculate fees for selected courses with discounts." />
+<link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+<header class="site-header">
+<div class="brand">
+<img src="Empowerment Organization Logo Design.png" alt="logo">
+<div>
+<h1>Empowering the Nation</h1>
+</div>
+</div>
+<nav class="main-nav">
+<ul>
+<li><a href="index.html">Home</a></li>
+<li><a href="six_month_courses.html">Six-month courses</a></li>
+<li><a href="six_week_courses.html">Six-week courses</a></li>
+<li><a href="calculate_fees.html" aria-current="page">Calculate Fees</a></li>
+<li><a href="contact.html">Contact</a></li>
+</ul>
+</nav>
+</header>
+
+<main class="container">
+<section class="panel">
+<h2>Calculate Fees</h2>
+<p>Select the courses you want to enroll in. Discounts applied automatically.</p>
+
+<form id="fee-form" aria-label="Course fee calculator">
+<div id="courses-checkboxes" class="checkbox-grid"></div>
+<div style="margin-top:12px;">
+<button type="submit" class="btn">Calculate</button>
+<button type="button" id="reset-btn" class="btn outline">Reset</button>
+</div>
+</form>
+
+<div id="fee-result" aria-live="polite"></div>
+</section>
+</main>
+
+<footer>
+<p>© Empowering the Nation</p>
+</footer>
+
+<script src="assets/app.js"></script>
+<script>
+// same data as other pages
+const COURSES = [
+{ id: "First Aid", fee:1500 },
+{ id: "Sewing", fee:1500 },
+{ id: "Landscaping", fee:1500 },
+{ id: "Life Skills", fee:1500 },
+{ id: "Child Minding", fee:750 },
+{ id: "Cooking", fee:750 },
+{ id: "Garden Maintenance", fee:750 }
+];
+
+const container = document.getElementById('courses-checkboxes');
+COURSES.forEach(c => {
+const id = 'chk-' + c.id.replace(/\s+/g,'-');
+const label = document.createElement('label');
+label.className = 'cb-label';
+label.innerHTML = `<input type="checkbox" id="${id}" name="courses" value="${c.id}" data-fee="${c.fee}"> <span class="cb-title">${c.id}</span> <span class="cb-fee">R${c.fee}</span>`;
+container.appendChild(label);
+});
+
+function calcDiscount(n){
+if(n === 2) return 0.05;
+if(n === 3) return 0.10;
+if(n > 3) return 0.15;
+return 0.0;
+}
+
+function digitAccurateRound(num){
+// ensures formatting to 2 decimal places reliably
+return Number(Math.round(num * 100) / 100).toFixed(2);
+}
+
+document.getElementById('fee-form').addEventListener('submit', function(e){
+e.preventDefault();
+const checked = Array.from(document.querySelectorAll('input[name="courses"]:checked'));
+const result = document.getElementById('fee-result');
+
+if(checked.length === 0){
+result.innerHTML = `<p class="error">Please select at least one course.</p>`;
+return;
+}
+
+const items = checked.map(i => {
+return { name: i.value, fee: Number(i.dataset.fee) };
+});
+
+// sum fees digit-by-digit style (avoid float issues)
+let subtotal = 0;
+for(let it of items){
+// add integer cents
+subtotal = (subtotal * 100 + Math.round(it.fee * 100)) / 100;
+}
+
+const discountRate = calcDiscount(items.length);
+const discountAmount = Math.round(subtotal * discountRate * 100) / 100;
+const total = Math.round((subtotal - discountAmount) * 100) / 100;
+
+result.innerHTML = `
+<div class="panel small">
+<h3>Fee summary</h3>
+<p><strong>Selected (${items.length}):</strong> ${items.map(i=>i.name).join(', ')}</p>
+<p>Subtotal: R${digitAccurateRound(subtotal)}</p>
+<p>Discount (${(discountRate*100)}%): -R${digitAccurateRound(discountAmount)}</p>
+<p><strong>Total payable: R${digitAccurateRound(total)}</strong></p>
+<p class="small">Click <a href="contact.html">contact</a> to request a formal quote or to enroll.</p>
+</div>
+`;
+});
+
+document.getElementById('reset-btn').addEventListener('click', () => {
+document.querySelectorAll('input[name="courses"]').forEach(i => i.checked = false);
+document.getElementById('fee-result').innerHTML = '';
+});
+
+// if preselect present as ?preselect=Cooking
+const url = new URL(window.location.href);
+const pre = url.searchParams.get('preselect');
+if(pre){
+const el = document.querySelector(`input[value="${pre}"]`);
+if(el) el.checked = true;
+}
+</script>
+
+</body>
+</html>

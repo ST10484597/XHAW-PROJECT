@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Contact — Empowering the Nation</title>
+<meta name="description" content="Contact Empowering the Nation for quotes and enrolment." />
+<link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+<header class="site-header">
+<div class="brand">
+<img src="Empowerment Organization Logo Design.png"logo">
+<div>
+<h1>Empowering the Nation</h1>
+</div>
+</div>
+<nav class="main-nav">
+<ul>
+<li><a href="index.html">Home</a></li>
+<li><a href="six_month_courses.html">Six-month courses</a></li>
+<li><a href="six_week_courses.html">Six-week courses</a></li>
+<li><a href="calculate_fees.html">Calculate Fees</a></li>
+<li><a href="contact.html" aria-current="page">Contact</a></li>
+</ul>
+</nav>
+</header>
+
+<main class="container">
+<section class="panel">
+<h2>Contact Us</h2>
+<p><strong>Location:</strong> Johannesburg</p>
+<p><strong>Email:</strong> <a href="mailto:info@empowerthenation.example">info@empowerthenation.example</a></p>
+<p><strong>Phone:</strong> +27 71 000 0000 (placeholder)</p>
+
+<form id="contact-form" class="contact-form" aria-label="Contact form">
+<label for="fullname">Full name</label>
+<input id="fullname" name="fullname" required>
+
+<label for="email">Email</label>
+<input id="email" name="email" type="email" required>
+
+<label for="subject">Subject</label>
+<input id="subject" name="subject">
+
+<label for="message">Message</label>
+<textarea id="message" name="message" rows="6" required></textarea>
+
+<div style="margin-top:12px;">
+<button type="submit" class="btn">Send message</button>
+<button type="button" id="contact-reset" class="btn outline">Reset</button>
+</div>
+</form>
+
+<div id="contact-feedback" aria-live="polite"></div>
+</section>
+</main>
+
+<footer>
+<p>© Empowering the Nation</p>
+</footer>
+
+<script src="assets/app.js"></script>
+<script>
+// prefill subject if provided via ?subject=Cooking
+const url = new URL(window.location.href);
+const subjectPrefill = url.searchParams.get('subject');
+if(subjectPrefill){
+document.getElementById('subject').value = subjectPrefill;
+document.getElementById('message').value = `Hi — I'm enquiring about the course: ${subjectPrefill}\n\nPlease send me a quote and availability.`;
+}
+
+document.getElementById('contact-form').addEventListener('submit', function(e){
+e.preventDefault();
+const fullname = document.getElementById('fullname').value.trim();
+const email = document.getElementById('email').value.trim();
+const subject = document.getElementById('subject').value.trim();
+const message = document.getElementById('message').value.trim();
+const feedback = document.getElementById('contact-feedback');
+
+if(!fullname || !email || !message){
+feedback.innerHTML = '<p class="error">Please fill in your name, email and message.</p>';
+return;
+}
+const emailOK = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+if(!emailOK){
+feedback.innerHTML = '<p class="error">Please enter a valid email address.</p>';
+return;
+}
+
+// simulate sending (in real life you'd post to a server)
+feedback.innerHTML = '<p class="success">Message sent — we will contact you shortly to provide a quote and availability.</p>';
+this.reset();
+});
+
+document.getElementById('contact-reset').addEventListener('click', () => {
+document.getElementById('contact-form').reset();
+document.getElementById('contact-feedback').innerHTML = '';
+});
+</script>
+</body>
+</html>
